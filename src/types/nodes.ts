@@ -41,6 +41,20 @@ export interface FSConditionalOutcome {
   condition: string
 }
 
+export interface FSSpokenCodeReplyValidation {
+  type: "spokenCode"
+  /** Name of the four-digit string in the session's providedData. */
+  codeField: string
+}
+
+export type FSConversationOutcome =
+  | (FSConditionalOutcome & { replyValidation?: never })
+  | (Pick<FSConditionalOutcome, "id" | "targetNodeId"> & {
+      condition?: never
+      /** A successful reply validation selects this outcome before text conditions are evaluated. */
+      replyValidation: FSSpokenCodeReplyValidation
+    })
+
 /**
  * Where a value is read from when building an external-call payload or evaluating
  * a field condition.
@@ -134,7 +148,7 @@ export interface FSAwaitExternalConfig {
 export interface FSConversationNode extends FSNodeBase {
   type: FSNodeType.CONVERSATION
   prompt: string
-  outcomes: NonEmptyArray<FSConditionalOutcome>
+  outcomes: NonEmptyArray<FSConversationOutcome>
   doesNotRequireReply?: boolean
   /**
    * When set, the node polls an external endpoint in the background while the
