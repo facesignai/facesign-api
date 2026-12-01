@@ -291,6 +291,7 @@ export enum FSRecognitionOutcome {
   RECOGNIZED = "recognized",
   NEW_USER = "newUser",
   NO_FACE = "noFace",
+  INCONCLUSIVE = "inconclusive",
 }
 
 /**
@@ -302,7 +303,9 @@ export enum FSRecognitionOutcome {
  */
 export interface FSRecognitionNode extends FSNodeBase {
   type: FSNodeType.RECOGNITION
-  outcomes: Record<FSRecognitionOutcome, FSNodeId>
+  /** An omitted inconclusive edge uses the noFace route and still reports inconclusive. */
+  outcomes: Record<Exclude<FSRecognitionOutcome, FSRecognitionOutcome.INCONCLUSIVE>, FSNodeId> &
+    Partial<Record<FSRecognitionOutcome.INCONCLUSIVE, FSNodeId>>
 }
 
 export type FSDocumentType = DocumentType
