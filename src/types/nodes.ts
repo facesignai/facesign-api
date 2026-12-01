@@ -47,12 +47,18 @@ export interface FSSpokenCodeReplyValidation {
   codeField: string
 }
 
+export interface FSNoReplyValidation {
+  type: "noReply"
+  /** Consecutive spoken avatar turns in this node before a silence turn can select the outcome. */
+  assistantTurns: number
+}
+
 export type FSConversationOutcome =
   | (FSConditionalOutcome & { replyValidation?: never })
   | (Pick<FSConditionalOutcome, "id" | "targetNodeId"> & {
       condition?: never
-      /** A successful reply validation selects this outcome before text conditions are evaluated. */
-      replyValidation: FSSpokenCodeReplyValidation
+      /** The runtime selects this outcome before evaluating text conditions. */
+      replyValidation: FSSpokenCodeReplyValidation | FSNoReplyValidation
     })
 
 /**
