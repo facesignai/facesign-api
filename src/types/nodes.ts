@@ -41,6 +41,26 @@ export interface FSConditionalOutcome {
   condition: string
 }
 
+export interface FSSpokenCodeReplyValidation {
+  type: "spokenCode"
+  /** Name of the four-digit string in the session's providedData. */
+  codeField: string
+}
+
+export interface FSNoReplyValidation {
+  type: "noReply"
+  /** Consecutive spoken avatar turns in this node before a silence turn can select the outcome. */
+  assistantTurns: number
+}
+
+export type FSConversationOutcome =
+  | (FSConditionalOutcome & { replyValidation?: never })
+  | (Pick<FSConditionalOutcome, "id" | "targetNodeId"> & {
+      condition?: never
+      /** The runtime selects this outcome before evaluating text conditions. */
+      replyValidation: FSSpokenCodeReplyValidation | FSNoReplyValidation
+    })
+
 /**
  * Where a value is read from when building an external-call payload or evaluating
  * a field condition.
@@ -134,7 +154,7 @@ export interface FSAwaitExternalConfig {
 export interface FSConversationNode extends FSNodeBase {
   type: FSNodeType.CONVERSATION
   prompt: string
-  outcomes: NonEmptyArray<FSConditionalOutcome>
+  outcomes: NonEmptyArray<FSConversationOutcome>
   doesNotRequireReply?: boolean
   /**
    * When set, the node polls an external endpoint in the background while the
@@ -271,6 +291,7 @@ export enum FSRecognitionOutcome {
   RECOGNIZED = "recognized",
   NEW_USER = "newUser",
   NO_FACE = "noFace",
+  INCONCLUSIVE = "inconclusive",
 }
 
 /**
@@ -282,7 +303,9 @@ export enum FSRecognitionOutcome {
  */
 export interface FSRecognitionNode extends FSNodeBase {
   type: FSNodeType.RECOGNITION
-  outcomes: Record<FSRecognitionOutcome, FSNodeId>
+  /** An omitted inconclusive edge uses the noFace route and still reports inconclusive. */
+  outcomes: Record<Exclude<FSRecognitionOutcome, FSRecognitionOutcome.INCONCLUSIVE>, FSNodeId> &
+    Partial<Record<FSRecognitionOutcome.INCONCLUSIVE, FSNodeId>>
 }
 
 export type FSDocumentType = DocumentType
