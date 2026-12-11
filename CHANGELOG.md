@@ -5,8 +5,8 @@
 ### Added
 
 - `ControlsCustomization.mediaFallback` is optional. `false` switches off the
-  orb and the automatic captions panel that otherwise appear when the avatar's
-  audio or video cannot play. Omitted or `true` keeps the default behaviour.
+  captions panel that otherwise opens when the avatar's audio or video cannot
+  play. Omitted or `true` keeps the default behaviour.
 
 ## [1.0.46] - 2026-08-14
 
