@@ -48,6 +48,20 @@ export type ControlsCustomization = {
    * visible. Ignored when `showUxControls` is `false`.
    */
   autoHide?: boolean
+  /**
+   * What the session does when the avatar's audio or video cannot play on the
+   * user's device.
+   *
+   * Omitted or `true` is the default: an animated orb stands in for the avatar
+   * and the captions panel opens so the user can read along. This applies even
+   * when `showUxControls` is `false`.
+   * `false`: nothing replaces the avatar and captions are never opened or
+   * offered. The user can still tap the session to retry playback.
+   *
+   * Unlike the other `controls.*` settings, this one is honoured when
+   * `showUxControls` is `false`.
+   */
+  mediaFallback?: boolean
 }
 
 export type ControlButton =

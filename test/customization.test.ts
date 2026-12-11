@@ -97,6 +97,18 @@ describe("createSession customization pass-through", () => {
     })
   })
 
+  it("sends mediaFallback: false alongside hidden controls", async () => {
+    const body = await createSession({
+      customization: {
+        controls: { showUxControls: false, mediaFallback: false },
+      },
+    })
+    expect(body.customization?.controls).toEqual({
+      showUxControls: false,
+      mediaFallback: false,
+    })
+  })
+
   it("preserves an explicit empty control button list", async () => {
     const body = await createSession({
       customization: { controls: { buttons: [] } },
