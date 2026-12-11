@@ -195,6 +195,9 @@ export type Lang = {
 
 export type Zone = "us" | "eu"
 
+/** `very_high` 1080p, `high` 720p (default), `medium` 480p, `low` 360p. */
+export type AvatarQuality = "very_high" | "high" | "medium" | "low"
+
 export type Avatar = {
   id: string
   name: string
@@ -216,6 +219,12 @@ export interface SessionSettings {
   postSessionLiveness?: PostSessionLivenessPolicy
   providedData?: ProvidedData
   avatarId?: string
+  /**
+   * Resolution of the avatar's video for this session. The avatar is sent as one
+   * stream at this size for the whole session, so choose it for the connection
+   * the user is on. Omitted uses the platform default, `high`.
+   */
+  avatarQuality?: AvatarQuality
   langs?: string[]
   defaultLang?: string
   zone?: Zone
@@ -270,6 +279,7 @@ export const createSessionEndpoint = {
     "metadata",
     "providedData",
     "avatarId",
+    "avatarQuality",
     "langs",
     "defaultLang",
     "zone",

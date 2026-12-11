@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `avatarQuality` on session settings sets the resolution of the avatar's video
+  for that session: `very_high` (1080p), `high` (720p, the default), `medium`
+  (480p) or `low` (360p). The avatar is sent as one stream at that size for the
+  whole session.
+
 ## [1.0.46] - 2026-08-14
 
 ### Added

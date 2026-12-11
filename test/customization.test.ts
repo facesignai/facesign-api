@@ -97,6 +97,11 @@ describe("createSession customization pass-through", () => {
     })
   })
 
+  it("sends avatarQuality with the session settings", async () => {
+    const body = await createSession({ avatarQuality: "medium" })
+    expect((body as { avatarQuality?: string }).avatarQuality).toBe("medium")
+  })
+
   it("preserves an explicit empty control button list", async () => {
     const body = await createSession({
       customization: { controls: { buttons: [] } },
