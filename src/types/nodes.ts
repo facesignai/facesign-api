@@ -26,6 +26,18 @@ export interface FSNodeBase {
 }
 
 export type FSNodeId = string
+
+/**
+ * Approved wording for a spoken line, per language: a map from language ID
+ * (the IDs used in `langs`, for example `en` or `it`) to the text the avatar
+ * says in that language.
+ *
+ * When the session language has an entry, the avatar speaks that text as
+ * written the first time the node speaks. The text is not translated and
+ * placeholders are not filled in. When the session language has no entry, the
+ * node behaves as if the map were absent and `prompt` is used.
+ */
+export type FSVerbatimText = Record<string, string>
 /**
  * The entry point of every flow. Each flow must have exactly one START node.
  * It has a single `outcome` that points to the first node in the flow.
@@ -154,6 +166,14 @@ export interface FSAwaitExternalConfig {
 export interface FSConversationNode extends FSNodeBase {
   type: FSNodeType.CONVERSATION
   prompt: string
+  /**
+   * Optional approved wording per language (see `FSVerbatimText`). `prompt`
+   * stays required: it is used for every language without an entry, and
+   * outcome conditions are still written in English. If the user needs a
+   * repeat or gives an unclear answer, later turns in the same node are
+   * generated from the approved text and may be rephrased.
+   */
+  verbatim?: FSVerbatimText
   outcomes: NonEmptyArray<FSConversationOutcome>
   doesNotRequireReply?: boolean
   /**
@@ -219,6 +239,12 @@ export interface FSEnterEmailNode extends FSNodeBase {
   type: FSNodeType.ENTER_EMAIL
   outcomes: Record<FSEnterEmailOutcome, FSNodeId>
   prompt?: string
+  /**
+   * Optional approved wording per language (see `FSVerbatimText`), spoken as
+   * written when the input field appears. Languages without an entry use
+   * `prompt`.
+   */
+  verbatim?: FSVerbatimText
 }
 
 /**
@@ -431,6 +457,12 @@ export interface FSTwoFactorNodeSMS extends FSTwoFactorNode {
  */
 export interface FSPermissionsNode extends FSNodeBase {
   prompt?: string
+  /**
+   * Optional approved wording per language (see `FSVerbatimText`), spoken as
+   * written when the permissions request is shown. Languages without an entry
+   * use `prompt`.
+   */
+  verbatim?: FSVerbatimText
   type: FSNodeType.PERMISSIONS
   permissions: {
     camera?: boolean
