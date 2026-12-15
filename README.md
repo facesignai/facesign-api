@@ -125,6 +125,25 @@ Set `doesNotRequireReply: true` for nodes at the end of the flow where the avata
 }
 ```
 
+**Approved wording per language:** conversation, enter email and permissions nodes accept an optional `verbatim` map from language ID to text. This client only sends the field: it takes effect once the FaceSign server you connect to supports it. Until then a node that relies on it can stay silent, for example an enter email node that has only `verbatim.it` and no `prompt`.
+
+Where the server supports it, the avatar speaks the text as written the first time the node speaks, only when the map has a nonblank entry for the exact session language ID. The text is not translated and placeholders are not filled in. Any other language, or a blank entry, uses `prompt` as before, so `prompt` stays required on a conversation node. If the user asks for a repeat or gives an unclear answer, the later turns in that node are generated from the approved text and may be rephrased.
+
+```typescript
+{
+  id: "greeting",
+  type: FSNodeType.CONVERSATION,
+  prompt: "Greet the user and ask for their name.",
+  verbatim: {
+    en: "Hello! What's your name?",
+    it: "Buongiorno! Come si chiama?"
+  },
+  outcomes: [
+    { id: "named", targetNodeId: "next-node-id", condition: "User gave their name" }
+  ]
+}
+```
+
 ### PERMISSIONS Node
 
 Requests camera and/or microphone permissions from the user before proceeding. Use this node when you need to display a custom prompt explaining why permissions are needed, or when you want to handle the denied case with a specific flow path.
