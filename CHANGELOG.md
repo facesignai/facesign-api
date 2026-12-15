@@ -9,9 +9,10 @@
   (480p) or `low` (360p). The avatar is sent as one stream at that size for the
   whole session.
 - `verbatim` on conversation, enter email and permissions nodes: an optional
-  map from language ID to approved wording. When the session language has an
-  entry the avatar speaks that text as written; otherwise `prompt` is used as
-  before. A flow that does not set the field is unaffected.
+  map from language ID to approved wording. This client sends the field; it
+  takes effect once the FaceSign server supports it. Where supported, a nonblank
+  entry for the exact session language is spoken as written; otherwise `prompt`
+  is used as before. A flow that does not set the field is unaffected.
 
 ## [1.0.46] - 2026-08-14
 

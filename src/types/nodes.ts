@@ -32,10 +32,14 @@ export type FSNodeId = string
  * (the IDs used in `langs`, for example `en` or `it`) to the text the avatar
  * says in that language.
  *
- * When the session language has an entry, the avatar speaks that text as
- * written the first time the node speaks. The text is not translated and
- * placeholders are not filled in. When the session language has no entry, the
- * node behaves as if the map were absent and `prompt` is used.
+ * This client only sends the map. It takes effect once the FaceSign server
+ * supports it; until then a node that relies on it can stay silent.
+ *
+ * Where supported, the avatar speaks the text as written the first time the
+ * node speaks, only when the map has a nonblank entry for the exact session
+ * language ID. The text is not translated and placeholders are not filled in.
+ * Any other language, or a blank entry, behaves as if the map were absent and
+ * `prompt` is used.
  */
 export type FSVerbatimText = Record<string, string>
 /**
