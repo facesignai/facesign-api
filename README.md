@@ -18,7 +18,10 @@ yarn add @facesignai/api
 Import and initialize a client using an **integration token**
 
 ```js
-const { Client } = require("@facesignai/api")
+// The client is the package's default export.
+const Client = require("@facesignai/api").default
+// or, with ES modules / TypeScript:
+// import Client from "@facesignai/api"
 
 // Initializing a client
 const facesignClient = new Client({
@@ -27,6 +30,77 @@ const facesignClient = new Client({
 ```
 
 Make a request to any Facesign API endpoint.
+
+## Sessions
+
+```js
+// Create a session from your flow
+const { session, clientSecret } = await facesignClient.session.create({
+  metadata: {},
+  flow: [
+    /* nodes, see "Flow & Nodes" below */
+  ],
+})
+
+// Fetch one session by id (GET /sessions/{sessionId}), including its status and report
+const { session: latest } = await facesignClient.session.retrieve({
+  sessionId: session.id,
+})
+console.log(latest.status, latest.report?.nodeReports)
+
+// List sessions, with filters and cursor pagination (GET /sessions)
+const { sessions, nextCursor, hasMore } = await facesignClient.session.list({
+  status: "complete",
+  limit: 25,
+})
+
+// Generate a new client secret for a session (GET /sessions/{sessionId}/refresh)
+const secret = await facesignClient.session.createClientSecret({
+  sessionId: session.id,
+})
+```
+
+## Webhooks
+
+Every webhook delivery is a `POST` with a JSON body (`WebhookEvent`) and two headers:
+
+- `X-FaceSign-Timestamp`: Unix time in seconds when the delivery was signed.
+- `X-FaceSign-Signature`: `t=<timestamp>,v1=<hex>`, where `v1` is the hex HMAC-SHA256 of `<timestamp>.<raw body>`, keyed with the webhook's signing secret (the whole value, including its `whsec_` prefix).
+
+Use `verifyWebhookSignature` to check a delivery before trusting it. Pass the raw body exactly as received. Parsing the JSON and serializing it again changes the bytes and the check fails.
+
+```js
+const express = require("express")
+const { verifyWebhookSignature } = require("@facesignai/api")
+
+const app = express()
+
+app.post(
+  "/webhooks/facesign",
+  express.raw({ type: "application/json" }),
+  async (req, res) => {
+    const ok = verifyWebhookSignature({
+      payload: req.body, // Buffer with the raw body
+      signature: req.headers["x-facesign-signature"],
+      secret: process.env.FACESIGN_WEBHOOK_SECRET,
+    })
+    if (!ok) return res.status(401).end()
+
+    const event = JSON.parse(req.body.toString("utf8"))
+    // Events carry no verdict. Fetch the session for its current state.
+    // Account level events such as "settings.avatars" have an empty sessionId.
+    if (event.sessionId) {
+      const { session } = await facesignClient.session.retrieve({
+        sessionId: event.sessionId,
+      })
+      // ...
+    }
+    res.status(200).end()
+  }
+)
+```
+
+By default the check also rejects a signature whose timestamp is more than 300 seconds away from the current time, to limit replays. Change it with `toleranceSeconds`, or set `toleranceSeconds: 0` to turn the age check off.
 
 ## Flow & Nodes
 

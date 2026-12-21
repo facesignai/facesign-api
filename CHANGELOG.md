@@ -8,6 +8,22 @@
   for that session: `very_high` (1080p), `high` (720p, the default), `medium`
   (480p) or `low` (360p). The avatar is sent as one stream at that size for the
   whole session.
+- `verifyWebhookSignature` checks the `X-FaceSign-Signature` header of a webhook
+  delivery against the raw body and the webhook's signing secret, using the same
+  scheme FaceSign signs with: `t=<timestamp>,v1=<hex>`, where `v1` is
+  HMAC-SHA256 over `<timestamp>.<raw body>`. It also rejects signatures older or
+  newer than `toleranceSeconds` (300 by default, 0 turns the check off).
+  `parseWebhookSignatureHeader`, `computeWebhookSignature`,
+  `WEBHOOK_SIGNATURE_HEADER`, `WEBHOOK_TIMESTAMP_HEADER` and
+  `DEFAULT_WEBHOOK_TOLERANCE_SECONDS` are exported too.
+
+### Documentation
+
+- README: the client is the package's default export. The previous example,
+  `const { Client } = require("@facesignai/api")`, returned `undefined`.
+- README: documents `session.create`, `session.retrieve` (fetch one session by
+  id), `session.list` and `session.createClientSecret`, and how to verify
+  webhook deliveries.
 
 ## [1.0.46] - 2026-08-14
 
